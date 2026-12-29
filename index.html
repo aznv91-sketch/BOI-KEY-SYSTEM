@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BOI KEY SYSTEM</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      background: #101522;
+      color: white;
+      font-family: Arial;
+      text-align: center;
+      padding: 25px;
+    }
+    input, button {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 12px 0;
+      border-radius: 8px;
+    }
+    button {
+      background: #2878ff;
+      color: white;
+      border: 0;
+    }
+    .box {
+      max-width: 400px;
+      margin: auto;
+      background: #1c2638;
+      padding: 20px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>BOI KEY SYSTEM</h2>
+    <h3>Đăng nhập Admin</h3>
+
+    <input id="email" placeholder="Email Admin">
+    <input id="password" type="password" placeholder="Mật khẩu">
+
+    <button onclick="login()">ĐĂNG NHẬP</button>
+
+    <p id="status"></p>
+
+    <div id="admin" hidden>
+      <h3>Tạo Activation Key</h3>
+      <input id="days" type="number" placeholder="Số ngày sử dụng">
+      <input id="devices" type="number" value="1" placeholder="Số thiết bị">
+      <button onclick="createKey()">TẠO KEY</button>
+      <p id="result"></p>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "DAN_PROJECT_URL_VAO_DAY";
+    const SUPABASE_KEY = "DAN_PUBLISHABLE_KEY_VAO_DAY";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    async function login() {
+      const { data, error } = await db.auth.signInWithPassword({
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value
+      });
+
+      document.getElementById("status").textContent =
+        error ? error.message : "Đăng nhập thành công!";
+
+      if (!error) {
+        document.getElementById("admin").hidden = false;
+      }
+    }
+
+    async function createKey() {
+      const { data, error } = await db.functions.invoke("key-admin", {
+        body: {
+          action: "create",
+          days: Number(document.getElementById("days").value),
+          max_devices: Number(document.getElementById("devices").value)
+        }
+      });
+
+      document.getElementById("result").textContent =
+        error ? error.message : JSON.stringify(data);
+    }
+  </script>
+</body>
+</html>
